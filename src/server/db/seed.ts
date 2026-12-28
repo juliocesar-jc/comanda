@@ -135,7 +135,8 @@ function draftOrder(r: Rand, content: StoreContent, ddd: string, spec: Spec): Dr
     mode: spec.mode,
     userId: null,
     customerName: `${pick(r, FIRST)} ${pick(r, LAST)[0]}.`,
-    customerPhone: `${ddd}9${digits(r, 8)}`,
+    // Obviously fake: the panel links these numbers to WhatsApp.
+    customerPhone: `${ddd}900000${digits(r, 3)}`,
     zoneName: zone?.name ?? null,
     address: zone ? `${pick(r, STREETS)}, ${10 + Math.floor(r() * 900)}` : "",
     addressComplement: "",

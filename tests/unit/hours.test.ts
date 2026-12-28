@@ -86,3 +86,11 @@ describe("openState", () => {
     expect(openState(hours([win(3, "10:00", "12:00")], { timezone: SP }), instant).open).toBe(false);
   });
 });
+
+describe("loja 24 horas", () => {
+  it("does not announce midnight as the closing time", () => {
+    const windows = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, open: "00:00", close: "00:00" }));
+    const state = openState({ timezone: "America/Sao_Paulo", paused: false, windows }, new Date("2026-06-10T15:00:00Z"));
+    expect(state).toEqual({ open: true, label: "Aberto 24 horas" });
+  });
+});

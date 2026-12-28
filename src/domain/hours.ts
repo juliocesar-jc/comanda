@@ -32,7 +32,7 @@ export function openState(hours: Hours, now: Date): OpenState {
     const start = w.weekday * DAY + minutes(w.open);
     const length = (minutes(w.close) - minutes(w.open) + DAY) % DAY || DAY;
     const since = (at - start + WEEK) % WEEK;
-    if (since < length) return { open: true, label: `Aberto até ${w.close}` };
+    if (since < length) return { open: true, label: length === DAY ? "Aberto 24 horas" : `Aberto até ${w.close}` };
     const wait = WEEK - since;
     if (!next || wait < next.wait) next = { wait, weekday: w.weekday, open: w.open };
   }
