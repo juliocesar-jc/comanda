@@ -1,0 +1,49 @@
+/* Home page only. Motion is opt-in: without it every ticket is already printed and torn. */
+.slot { clip-path: inset(0 -40% -60% -40%); }
+.print { container-type: inline-size; }
+.paper {
+  font-size: min(5.9cqw, 1.15rem);
+  filter: drop-shadow(0 1.4em 1.2em rgb(5 8 45 / 0.4));
+}
+.piece { transform: translate(9%, 7.5%) rotate(7deg); transform-origin: 70% 90%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .print { animation: print 1.25s steps(22, end) 0.1s both; }
+  .printLate { animation-delay: 0.45s; }
+  .piece { animation: tear 0.75s cubic-bezier(0.3, 1.5, 0.5, 1) 2.05s both; }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes print { from { transform: translateY(-101%); } }
+@keyframes tear {
+  from { transform: none; }
+  25% { transform: translate(0.5%, 0.3%) rotate(-1.5deg); }
+}
+@keyframes reveal { from { transform: translateY(2.5rem); opacity: 0.5; } }
+
+.headline em { font-style: normal; color: var(--copy-yellow); }
+
+/* Theme editor miniature: the radios repaint the preview without any JavaScript. */
+.editor { --a: #c2341a; --bg: #fbf4ea; --fg: #2a1a12; --r: 14px; --f: var(--font-editorial); }
+.editor:has(input[value="verde"]:checked) { --a: #146c4a; --bg: #f2f6ee; --fg: #12261c; }
+.editor:has(input[value="azul"]:checked) { --a: #2836c4; --bg: #fbfaf5; --fg: #171a3b; }
+.editor:has(input[value="noite"]:checked) { --a: #ffb020; --bg: #171310; --fg: #fbf2e4; }
+.editor:has(input[value="moderna"]:checked) { --f: var(--font-brand); }
+.editor:has(input[value="classica"]:checked) { --f: var(--font-classica); }
+.editor:has(input[value="reto"]:checked) { --r: 2px; }
+.editor:has(input[value="redondo"]:checked) { --r: 24px; }
+.preview { background: var(--bg); color: var(--fg); transition: background-color 0.25s, color 0.25s; }
+.previewTitle { font-family: var(--f), serif; }
+.previewBox { border-radius: var(--r); border: 1px solid color-mix(in oklab, var(--fg) 16%, var(--bg)); }
+.previewButton { border-radius: calc(var(--r) * 0.72); background: var(--a); color: var(--bg); }
+
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font: 400 1.6rem/1 var(--font-mono-face), monospace; }
+.faq details[open] summary::after { content: "−"; }
