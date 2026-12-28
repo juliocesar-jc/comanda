@@ -1,5 +1,6 @@
 import "server-only";
 import { and, count, desc, eq, gte, inArray, ne, sql, sum } from "drizzle-orm";
+import { type ModuleKey, plans } from "@/config/brand";
 import type { PricedLine } from "@/domain/pricing";
 import type { OrderStatus } from "@/domain/types";
 import { tenantAccess } from "./auth";
@@ -13,6 +14,12 @@ export async function storeCanSell(slug: string): Promise<boolean> {
   const db = await getDb();
   const [row] = await db.select().from(tenant).where(eq(tenant.slug, slug)).limit(1);
   return row ? tenantAccess(row).canSell : false;
+}
+
+export async function storeHasModule(slug: string, module: ModuleKey): Promise<boolean> {
+  const db = await getDb();
+  const [row] = await db.select({ plan: tenant.plan }).from(tenant).where(eq(tenant.slug, slug)).limit(1);
+  return row ? plans[row.plan].modules.includes(module) : false;
 }
 
 /** Open orders plus the ones finished in the last 24 hours, newest first. */

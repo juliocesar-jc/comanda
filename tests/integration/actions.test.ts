@@ -228,6 +228,12 @@ describe("saveStore", () => {
     expect((await saveStore({ fulfillment: { ...storeA().store.fulfillment, dineIn: true } })).ok).toBe(false);
   });
 
+  it("switches tables off when the operator moves a store to a plan without them", async () => {
+    state.user = { id: "op", role: "admin" };
+    expect((await setSubscription({ tenantId: ids.a, plan: "essencial", status: "ativa" })).ok).toBe(true);
+    expect(state.writes).toEqual(["store:loja-a"]);
+  });
+
   it("only publishes a store that can take orders", async () => {
     storeA().store.live = false;
     expect((await saveStore({ live: true })).ok).toBe(true);

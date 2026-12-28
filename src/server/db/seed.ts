@@ -288,7 +288,7 @@ export async function seedDemo(db: Db): Promise<void> {
         ...draft,
         tenantId,
         number: i + 1,
-        token: crypto.randomUUID(),
+        token: crypto.randomUUID().replaceAll("-", ""),
         idempotencyKey: crypto.randomUUID(),
       }));
       for (let i = 0; i < orders.length; i += 100) {

@@ -300,8 +300,20 @@ export async function setSubscription(raw: {
   if (!parsed.success) return invalid(parsed.error);
   const { tenantId, plan, status } = parsed.data;
   const db = await getDb();
-  const rows = await db.update(tenant).set({ plan, status }).where(eq(tenant.id, tenantId)).returning({ id: tenant.id });
+  const rows = await db.update(tenant).set({ plan, status }).where(eq(tenant.id, tenantId)).returning({ slug: tenant.slug });
   if (!rows.length) return fail("Loja não encontrada");
+  const { slug } = rows[0];
+  // The public page is cached without knowing the plan, so switch table ordering off in the store itself.
+  if (!plans[plan].modules.includes("mesas")) {
+    const current = await content.getStore(slug);
+    if (current?.store.fulfillment.dineIn) {
+      const { store } = current;
+      const input = storeInput.parse({ ...store, fulfillment: { ...store.fulfillment, dineIn: false } });
+      const saved = await attempt("setSubscription", () => content.updateStore(slug, input));
+      if (!saved.ok) return fail("O plano mudou, mas não foi possível desligar as mesas. Tente de novo");
+      updateTag(storeTag(slug));
+    }
+  }
   refresh();
   return { ok: true, data: undefined };
 }
