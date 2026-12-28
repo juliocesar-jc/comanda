@@ -1,6 +1,13 @@
+import { randomBytes } from "node:crypto";
 import type { NextConfig } from "next";
 
+// Session key for a hosted demo without a database. Build workers inherit it through the
+// environment, and only server code reads it. Real deployments use BETTER_AUTH_SECRET.
+const demo = Boolean(process.env.VERCEL) && !process.env.DATABASE_URL;
+if (demo) process.env.COMANDA_DEMO_SECRET ??= randomBytes(32).toString("base64url");
+
 const nextConfig: NextConfig = {
+  env: demo ? { COMANDA_DEMO_SECRET: process.env.COMANDA_DEMO_SECRET } : {},
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

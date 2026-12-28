@@ -6,7 +6,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { money, statusLabels } from "@/domain/format";
 import type { OrderStatus } from "@/domain/types";
 import { cn } from "@/lib/cn";
-import { setOrderStatus } from "@/server/actions/orders";
+import { boardOrders, setOrderStatus } from "@/server/actions/orders";
 import { run } from "../run";
 import { Confirm, Segmented } from "../ui";
 import { EmptyBoard } from "./empty";
@@ -24,7 +24,7 @@ const columns = [
 type Column = (typeof columns)[number]["status"];
 type Tab = Column | "fim";
 
-export function Board({ initial, now: serverNow, storeName, storeUrl, live }: { initial: BoardOrder[]; now: number; storeName: string; storeUrl: string; live: boolean }) {
+export function Board({ initial, now: serverNow, storeName, storeUrl, live, demo }: { initial: BoardOrder[]; now: number; storeName: string; storeUrl: string; live: boolean; demo: boolean }) {
   const [orders, setOrders] = useState(initial);
   /** Status changes shown before the server confirms them. */
   const [pending, setPending] = useState<Record<string, OrderStatus>>({});
@@ -52,11 +52,13 @@ export function Board({ initial, now: serverNow, storeName, storeUrl, live }: { 
       clearTimeout(timer);
       const startedAt = version.current;
       try {
-        const response = await fetch("/api/painel/pedidos", { cache: "no-store" });
+        const response = demo
+          ? Response.json(await boardOrders())
+          : await fetch("/api/painel/pedidos", { cache: "no-store" });
         if (response.status === 401) setOffline("Sua sessão terminou. Entre de novo para ver os pedidos.");
         else if (!response.ok) throw new Error();
         else {
-          const list: BoardOrder[] = await response.json();
+          const list: BoardOrder[] = (await response.json()) ?? [];
           // A change made while this request was in flight wins over its older answer.
           if (startedAt === version.current) {
             const fresh = list.filter((o) => o.status === "novo" && !seen.current.has(o.id));
@@ -90,7 +92,7 @@ export function Board({ initial, now: serverNow, storeName, storeUrl, live }: { 
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [demo]);
 
   const view = orders.map((o) => (pending[o.id] ? { ...o, status: pending[o.id] } : o));
   const waiting = view.filter((o) => o.status === "novo").length;

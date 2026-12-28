@@ -210,7 +210,8 @@ export async function seedDemo(db: Db): Promise<void> {
   const passwordHash = await hashPassword(DEMO_PASSWORD);
 
   const owners = PLAN.map(({ content }) => ({
-    id: crypto.randomUUID(),
+    // Fixed, so every instance of a hosted demo agrees on who owns each store.
+    id: `demo-${content.store.slug}`,
     name: `Demo ${content.store.name}`,
     email: DEMO_LOGINS[content.store.slug] ?? "",
   }));

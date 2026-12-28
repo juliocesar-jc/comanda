@@ -17,6 +17,7 @@ import { currentTenant, currentUser, tenantAccess } from "../auth";
 import { getStoreContent } from "../content";
 import { getDb } from "../db";
 import { coupon, order, tenant } from "../db/schema";
+import { listBoardOrders } from "../queries";
 import { fail, invalid } from "./shared";
 
 class OrderError extends Error {}
@@ -186,4 +187,10 @@ export async function setOrderStatus(orderId: string, status: OrderStatus): Prom
     return rows.length > 0;
   });
   return changed ? { ok: true, data: undefined } : fail("Este pedido já mudou de etapa. Atualize a página");
+}
+
+/** Same data as /api/painel/pedidos, answered by the page's own instance. Used by the hosted demo. */
+export async function boardOrders() {
+  const shop = await currentTenant();
+  return shop ? listBoardOrders(shop.id) : null;
 }

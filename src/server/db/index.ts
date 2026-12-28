@@ -26,7 +26,7 @@ async function connect(): Promise<Db> {
     import("drizzle-orm/pglite/migrator"),
     import("@electric-sql/pglite"),
   ]);
-  const memory = Boolean(process.env.VERCEL) || process.env.COMANDA_DB === "memory";
+  const memory = hostedDemo() || process.env.COMANDA_DB === "memory";
   let client;
   if (memory) client = new PGlite();
   else {
@@ -51,4 +51,8 @@ export function getDb(): Promise<Db> {
   return globalForDb.comandaDb;
 }
 
-export const usingEmbeddedDb = () => !process.env.DATABASE_URL;
+/**
+ * A copy on Vercel without a hosted database. API routes and pages run in separate
+ * instances there, each with its own seeded memory, so sessions must travel in the cookie.
+ */
+export const hostedDemo = () => Boolean(process.env.VERCEL) && !process.env.DATABASE_URL;

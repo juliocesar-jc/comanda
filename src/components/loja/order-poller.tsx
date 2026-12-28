@@ -13,7 +13,8 @@ export function OrderPoller({ token, status }: { token: string; status: string }
       if (stopped || document.visibilityState !== "visible") return;
       try {
         const response = await fetch(`/api/pedido/${token}`, { cache: "no-store" });
-        if (response.ok && (await response.json()).status !== status) router.refresh();
+        // In the hosted demo the API may not know this order, but the page does.
+        if (response.status === 404 || (response.ok && (await response.json()).status !== status)) router.refresh();
       } catch {}
       clearTimeout(timer);
       if (!stopped) timer = setTimeout(check, 8000);

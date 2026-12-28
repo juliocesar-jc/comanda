@@ -4,6 +4,7 @@ import { getPanel } from "@/components/painel/data";
 import { Board } from "@/components/painel/orders/board";
 import { Loading } from "@/components/painel/shared";
 import { brand } from "@/config/brand";
+import { hostedDemo } from "@/server/db";
 import { listBoardOrders } from "@/server/queries";
 
 export const metadata: Metadata = { title: "Pedidos" };
@@ -26,6 +27,7 @@ async function Orders() {
       storeName={store.name}
       storeUrl={`${brand.url}/loja/${shop.slug}`}
       live={store.live}
+      demo={hostedDemo()}
     />
   );
 }

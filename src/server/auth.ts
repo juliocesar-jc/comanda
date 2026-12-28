@@ -8,15 +8,15 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { brand } from "@/config/brand";
 import { type Tenant, account, session, tenant, user, verification } from "./db/schema";
-import { getDb, usingEmbeddedDb } from "./db";
+import { getDb, hostedDemo } from "./db";
 
 export const googleEnabled = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
 
 function secret() {
   const value = process.env.BETTER_AUTH_SECRET;
   if (value && value.length >= 32) return value;
-  // A hosted demo keeps sessions in this instance's memory, so its key can live there too.
-  if (process.env.VERCEL && usingEmbeddedDb()) return crypto.randomUUID() + crypto.randomUUID();
+  // Random per build and shared by every instance of a hosted demo. See next.config.ts.
+  if (hostedDemo() && process.env.COMANDA_DEMO_SECRET) return process.env.COMANDA_DEMO_SECRET;
   if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build")
     throw new Error("BETTER_AUTH_SECRET precisa ter pelo menos 32 caracteres em produção");
   return "somente-desenvolvimento-local-nao-use-em-producao";
@@ -47,6 +47,8 @@ async function createAuth() {
       // input: false keeps the role out of reach of the public sign-up endpoint.
       additionalFields: { role: { type: "string", input: false, defaultValue: "usuario" } },
     },
+    // With a real database every request checks it, so signing out or revoking works at once.
+    session: { cookieCache: { enabled: hostedDemo(), maxAge: 60 * 60 * 24 } },
     rateLimit: { enabled: process.env.NODE_ENV === "production", storage: "memory" },
     plugins: [nextCookies()],
   });
@@ -61,7 +63,11 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
   const requestHeaders = await headers();
   const auth = await getAuth();
   const result = await auth.api.getSession({ headers: requestHeaders });
-  return (result?.user as SessionUser | undefined) ?? null;
+  const me = (result?.user as SessionUser | undefined) ?? null;
+  // The account may have been created in another instance of the demo.
+  if (me && hostedDemo())
+    await (await getDb()).insert(user).values({ id: me.id, name: me.name, email: me.email }).onConflictDoNothing();
+  return me;
 });
 
 export async function requireUser(next: string): Promise<SessionUser> {
