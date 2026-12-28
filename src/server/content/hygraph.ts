@@ -86,11 +86,6 @@ async function remove(model: "Category" | "Product" | "Banner", id: string) {
   await gql(`mutation($id: ID!) { delete${model}(where: { id: $id }) { id } }`, { id });
 }
 
-const productData = ({ categoryId, ...rest }: { categoryId: string }, creating: boolean) => ({
-  ...rest,
-  category: creating ? { connect: { id: categoryId } } : { connect: { id: categoryId } },
-});
-
 export const hygraphProvider: ContentProvider = {
   name: "hygraph",
   async listSlugs() {
@@ -137,8 +132,8 @@ export const hygraphProvider: ContentProvider = {
   },
   saveCategory: async (slug, id, input) => toCategory(await save("Category", CATEGORY, slug, id, input)),
   deleteCategory: (_slug, id) => remove("Category", id),
-  saveProduct: async (slug, id, input) =>
-    toProduct(await save("Product", PRODUCT, slug, id, productData(input, id === null))),
+  saveProduct: async (slug, id, { categoryId, ...input }) =>
+    toProduct(await save("Product", PRODUCT, slug, id, { ...input, category: { connect: { id: categoryId } } })),
   deleteProduct: (_slug, id) => remove("Product", id),
   saveBanner: async (slug, id, input) => toBanner(await save("Banner", BANNER, slug, id, input)),
   deleteBanner: (_slug, id) => remove("Banner", id),

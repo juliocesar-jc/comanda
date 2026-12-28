@@ -8,5 +8,5 @@ export default defineConfig({
       "server-only": path.resolve(import.meta.dirname, "tests/empty.ts"),
     },
   },
-  test: { include: ["tests/unit/**/*.test.ts"] },
+  test: { include: ["tests/{unit,integration}/**/*.test.ts"] },
 });
