@@ -20,7 +20,7 @@ export const imageUrl = z
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Horário inválido");
 
 export const themeSchema = z.object({
-  accent: hexColor.default("#D9401F"),
+  accent: hexColor.default("#C8371B"),
   background: hexColor.default("#FBF7F0"),
   ink: hexColor.default("#1F1712"),
   font: z.enum(["editorial", "moderna", "classica"]).default("editorial"),

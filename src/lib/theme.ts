@@ -14,8 +14,24 @@ export function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Black or white, whichever reads better on the given color. */
-export const readableOn = (hex: string) => (contrast(hex, "#ffffff") >= contrast(hex, "#111111") ? "#ffffff" : "#111111");
+/** Black or white, whichever reads better. One of the two always reaches 4.58:1; softer blacks do not. */
+export const readableOn = (hex: string) => (contrast(hex, "#ffffff") >= contrast(hex, "#000000") ? "#ffffff" : "#000000");
+
+function mix(a: string, b: string, share: number) {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) => Math.round(channel(a, i) * share + channel(b, i) * (1 - share)).toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+/** The softest version of the text color that still reads at 4.5:1. */
+function mutedInk(ink: string, background: string) {
+  for (let share = 0.7; share < 1; share += 0.05) {
+    const color = mix(ink, background, share);
+    if (contrast(color, background) >= 4.5) return color;
+  }
+  return ink;
+}
 
 /** Merchants pick any colors; this keeps text legible when their pair is too close. */
 export function themeStyle(theme: Theme): CSSProperties {
@@ -27,7 +43,7 @@ export function themeStyle(theme: Theme): CSSProperties {
     "--ink": ink,
     "--accent": theme.accent,
     "--accent-ink": readableOn(theme.accent),
-    "--muted": `color-mix(in oklab, ${ink} 70%, ${theme.background})`,
+    "--muted": mutedInk(ink, theme.background),
     "--line": `color-mix(in oklab, ${ink} 14%, ${theme.background})`,
     "--wash": `color-mix(in oklab, ${ink} 5%, ${theme.background})`,
     "--display": { editorial: "var(--font-editorial)", moderna: "var(--font-brand)", classica: "var(--font-classica)" }[theme.font],

@@ -36,9 +36,15 @@ async function gql<T>(query: string, variables: Record<string, unknown> = {}, at
   return body.data as T;
 }
 
-/** Drops nulls so schema defaults apply to fields left empty in Hygraph. */
-const compact = (row: Record<string, unknown>) =>
-  Object.fromEntries(Object.entries(row).filter(([, v]) => v !== null));
+/** Drops nulls at any depth, so schema defaults apply to fields left empty in Hygraph. */
+function withoutNulls(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutNulls);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([k, v]) => (v === null ? [] : [[k, withoutNulls(v)]])),
+  );
+}
+const compact = (row: Record<string, unknown>) => withoutNulls(row) as Record<string, unknown>;
 
 type Row = Record<string, unknown> & { id: string };
 const CATEGORY = "id name position visible";
