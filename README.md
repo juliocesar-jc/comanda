@@ -1,83 +1,36 @@
-# Burger App
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Description
+## Getting Started
 
-A brief overview of what the project does, its purpose, and its main functionalities.
-
-## Table of Contents
-
-- [Installation](#installation)
-- [Usage](#usage)
-- [Assumptions](#assumptions)
-- [Process and Choices](#process-and-choices)
-- [Contributing](#contributing)
-- [License](#license)
-
-## Installation
-
-Step-by-step instructions on how to install and set up the project locally. Include any dependencies or prerequisites that users need to have installed before running the code.
+First, run the development server:
 
 ```bash
-# Example installation steps
-$ git clone https://github.com/your_username/project.git
-$ cd project
-$ npm install   # Or any other relevant commands for setup like yarn, pnpm or bun
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-## Usage
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-Instructions on how to use the project once it's set up. Include examples or code snippets to demonstrate its functionality.
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-```bash
-# Example usage
-$ yarn dev   # Or any other relevant commands for running the code (e.g: npm run dev)
-```
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Assumptions
+## Learn More
 
-List any assumptions made during the development of the project. This could include specific system requirements, expected input formats, or any other relevant details.
+To learn more about Next.js, take a look at the following resources:
 
-- Since the list of tecnologies/libs i can use is limited, I thought about using antd at first, but then I decided to go full with pure HTML/CSS, just to make my code easier to review.
-- There are some problems when I was coding this project, first one was using color variables from API, some specific classes cannot get the desired color by simply passing via style prop, so I decided to install Styled-Components to make sure those colors are used correctly.
-- I didn't know if the project should be fully functional, anyways... I think I got too far in some things here.
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-## Process and Choices
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-Explanation of the development process, methodologies, technologies, or frameworks used. Discuss any important decisions made during development and the reasoning behind them.
+## Deploy on Vercel
 
-- I wish I could use antd or even MUI, that would make the project way more faster than I would have done.
-- In the process, I needed an css-in-js library due to some API specific colors, so I decided to install Styled-Components.
-- Usually people don't use devices with dimension less than 320px (Unless you're a Galaxy Fold user), so I double checked if the page is fully responsive for Galaxy Fold users as well.
-- Created an alias for every folder, it was becoming difficult to navigate between files.
-- The SF Pro font is not open source and I think messing with Apple might not be a good idea, so I used Switzer instead, which is 95% similar to the SF Pro.
-- I made my life so easier after creating a React Context for the basket/checkout item.
-- Created the "product-edit-modal" to finally handle the product from basket and added the possibility to open the menu item from checkout
-- Done.
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-## Contributing
-
-Guidelines for others who might want to contribute to the project. Include information on how to submit issues, suggestions, or pull requests.
-
-## License
-
-MIT License
-
-Copyright (c) 2023 Júlio César
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

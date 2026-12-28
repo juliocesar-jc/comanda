@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+/*
+ * Comanda: carbon-copy order pads. Carbon-blue ink on ticket paper, with the
+ * yellow and pink copies as accents. Storefronts override --accent, --paper,
+ * --ink, --font-display and --radius per store (see lib/theme.ts).
+ */
+:root {
+  --paper: #fbfaf5;
+  --surface: #ffffff;
+  --ink: #171a3b;
+  --accent: #2836c4;
+  --accent-ink: #ffffff;
+  --copy-yellow: #ffdf6b;
+  --copy-pink: #ffc4d0;
+  --good: #14724a;
+  --warn: #8a5a00;
+  --bad: #b3261e;
+  --muted: color-mix(in oklab, var(--ink) 68%, var(--paper));
+  --line: color-mix(in oklab, var(--ink) 14%, var(--paper));
+  --wash: color-mix(in oklab, var(--ink) 5%, var(--paper));
+  --radius: 14px;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-copy-yellow: var(--copy-yellow);
+  --color-copy-pink: var(--copy-pink);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-wash: var(--wash);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--display, var(--font-brand)), ui-sans-serif, system-ui, sans-serif;
+  --font-ticket: var(--font-mono-face), ui-monospace, monospace;
+  --radius-card: var(--radius);
+  --radius-control: calc(var(--radius) * 0.72);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.02em; }
+  p { text-wrap: pretty; }
+  button:not(:disabled), [role="button"], summary, label:has(input) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::selection { background: var(--copy-yellow); color: #171a3b; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+
+/* Perforated ticket edges. Use on an element with a solid background. */
+@utility ticket-edge {
+  --tooth: 7px;
+  mask:
+    radial-gradient(var(--tooth) at 50% 0, #0000 98%, #000) 50% 0 / calc(var(--tooth) * 2.6) 51% repeat-x,
+    radial-gradient(var(--tooth) at 50% 100%, #0000 98%, #000) 50% 100% / calc(var(--tooth) * 2.6) 51% repeat-x;
+}
+
+@utility tear-line {
+  border-top: 2px dashed var(--line);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes fade { from { opacity: 0; } }
+
+dialog.sheet {
+  animation: sheet-up 0.34s var(--ease-out-soft);
+  &::backdrop { background: rgb(15 15 30 / 0.5); animation: fade 0.2s; }
+  @media (width >= 40rem) { animation-name: rise; }
+}
+html:has(dialog[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
