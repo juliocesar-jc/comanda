@@ -9,18 +9,11 @@ import {
   paymentMethods,
 } from "@/domain/types";
 import { demoStores } from "../content/demo";
+import { DEMO_LOGINS, DEMO_OPERATOR_EMAIL, DEMO_PASSWORD } from "./demo-access";
 import type { Db } from "./index";
 import * as tables from "./schema";
 
 /** Demo data for a fresh embedded database. Runs once: it does nothing when any store exists. */
-
-export const DEMO_PASSWORD = "comanda-demo";
-export const DEMO_LOGINS: Readonly<Record<string, string>> = {
-  "brasa-burger": "demo@comanda.test",
-  "forno-da-vila": "forno@comanda.test",
-  "tigela-clara": "tigela@comanda.test",
-};
-export const DEMO_OPERATOR_EMAIL: string = "operacao@comanda.test";
 
 type OrderRow = typeof tables.order.$inferInsert;
 type Draft = Omit<OrderRow, "id" | "tenantId" | "number" | "token" | "idempotencyKey">;

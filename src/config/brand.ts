@@ -1,12 +1,15 @@
 import type { SectionKind } from "@/domain/types";
 
+// Vercel exposes the production domain by itself; set NEXT_PUBLIC_APP_URL to use another one.
+const vercelHost = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL;
+
 /** Change the product's identity here; nothing else hardcodes it. */
 export const brand = {
   name: "Comanda",
   slogan: "Quem comanda é você.",
   description:
     "Loja própria de delivery, retirada e mesa para o seu restaurante. Mensalidade fixa e zero comissão por pedido.",
-  url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_APP_URL || (vercelHost ? `https://${vercelHost}` : "http://localhost:3000"),
 } as const;
 
 export const TRIAL_DAYS = 14;

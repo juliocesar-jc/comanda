@@ -60,9 +60,9 @@ Código: `src/domain` (regras puras), `src/server` (dados e ações), `src/app` 
 ## Testes
 
 ```bash
-npm test
-npm run typecheck
-npm run lint
+npm test                                # regras, conteúdo, pedidos e isolamento
+npm run build && npm run test:e2e       # compra, painel e operação no navegador
+npm run typecheck && npm run lint
 ```
 
 ## Publicar

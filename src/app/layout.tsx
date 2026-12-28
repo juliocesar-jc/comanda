@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { DemoNotice } from "@/components/ui/demo-notice";
 import { Toaster } from "@/components/ui/toast";
 import { brand } from "@/config/brand";
 import { fontVariables } from "./fonts";
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={fontVariables}>
       <body className="min-h-dvh">
+        <DemoNotice />
         {children}
         <Toaster />
       </body>

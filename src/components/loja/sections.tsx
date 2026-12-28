@@ -22,7 +22,7 @@ export function Banners({ title, banners }: { title: string; banners: Banner[] }
         {banners.map((b) => (
           <li key={b.id} className={cn("relative aspect-[16/10] shrink-0 snap-start overflow-hidden rounded-card sm:aspect-[21/9]", one ? "w-full" : "w-[86%] sm:w-[72%]")}>
             {b.imageUrl && <Photo src={b.imageUrl} alt="" sizes="(min-width: 1024px) 640px, 86vw" />}
-            <div className={cn("absolute inset-0 flex flex-col justify-end p-4 sm:p-6", b.imageUrl ? "bg-linear-to-t from-black/80 via-black/30 to-transparent text-white" : "bg-ink text-paper")}>
+            <div className={cn("absolute inset-0 flex flex-col justify-end p-4 sm:p-6", b.imageUrl ? "bg-linear-to-t from-black/85 via-black/55 to-black/10 text-white" : "bg-ink text-paper")}>
               <p className="font-display text-2xl leading-tight font-bold sm:text-3xl">{b.title}</p>
               {b.subtitle && <p className="mt-1 max-w-md text-[15px] opacity-90">{b.subtitle}</p>}
             </div>

@@ -374,7 +374,7 @@ const forno = build(
   ],
   [
     ["Forno quente desde as 18h", "Massa de 48 horas, do forno para a mesa.", "1574071318508-1cdbab80d002"],
-    ["Rúcula com burrata chegou", "Um clássico da casa, com ingredientes frescos.", "1628840042765-356cda07504e"],
+    ["Rúcula com burrata chegou", "Um clássico da casa, com ingredientes frescos.", "1593560708920-61dd98c46a4e"],
   ],
 );
 

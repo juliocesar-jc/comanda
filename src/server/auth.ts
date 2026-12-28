@@ -8,13 +8,15 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { brand } from "@/config/brand";
 import { type Tenant, account, session, tenant, user, verification } from "./db/schema";
-import { getDb } from "./db";
+import { getDb, usingEmbeddedDb } from "./db";
 
 export const googleEnabled = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
 
 function secret() {
   const value = process.env.BETTER_AUTH_SECRET;
   if (value && value.length >= 32) return value;
+  // A hosted demo keeps sessions in this instance's memory, so its key can live there too.
+  if (process.env.VERCEL && usingEmbeddedDb()) return crypto.randomUUID() + crypto.randomUUID();
   if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build")
     throw new Error("BETTER_AUTH_SECRET precisa ter pelo menos 32 caracteres em produção");
   return "somente-desenvolvimento-local-nao-use-em-producao";
@@ -25,6 +27,8 @@ async function createAuth() {
     appName: brand.name,
     baseURL: brand.url,
     secret: secret(),
+    // Preview deployments answer on their own addresses.
+    trustedOrigins: [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].flatMap((host) => (host ? [`https://${host}`] : [])),
     database: drizzleAdapter(await getDb(), {
       provider: "pg",
       schema: { user, session, account, verification },
