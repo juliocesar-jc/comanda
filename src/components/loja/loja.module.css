@@ -1,0 +1,18 @@
+/* The one motion moment: a new item is printed onto the ticket. */
+@keyframes print {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(-8px); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
+}
+@keyframes mark {
+  0%, 45% { background-color: color-mix(in oklab, var(--accent) 16%, transparent); }
+  100% { background-color: transparent; }
+}
+@keyframes bump {
+  30% { transform: translateY(-9px); }
+  60% { transform: translateY(2px); }
+}
+.printed { animation: print 0.5s steps(8, end), mark 1.6s ease-out; }
+.bump { animation: bump 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+.status { animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }

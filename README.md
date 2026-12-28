@@ -1,83 +1,87 @@
-# Burger App
+# Comanda
 
-## Description
+**Quem comanda é você.** Loja própria de delivery, retirada e mesa para restaurantes pequenos, com mensalidade fixa e zero comissão por pedido.
 
-A brief overview of what the project does, its purpose, and its main functionalities.
+A Comanda é um SaaS multi-loja: cada restaurante ganha uma loja com a própria marca e um painel para cuidar de pedidos, cardápio e aparência. O conteúdo fica no Hygraph, mas o lojista nunca precisa saber disso.
 
-## Table of Contents
+## O que tem
 
-- [Installation](#installation)
-- [Usage](#usage)
-- [Assumptions](#assumptions)
-- [Process and Choices](#process-and-choices)
-- [Contributing](#contributing)
-- [License](#license)
+**Para o cliente**
+- Loja com cores, letras, cantos e três formatos de cardápio definidos por cada restaurante
+- Adicionais, observações, cupons e carrinho em forma de comanda
+- Pedido como visitante ou com conta, e acompanhamento por link
+- Pedido na mesa por QR Code
 
-## Installation
+**Para o lojista**
+- Quadro de pedidos por etapa, com aviso sonoro, troco, WhatsApp e impressão em 80 mm
+- Editor de cardápio, fotos, promoções, banners e seções da página
+- Taxa, pedido mínimo e prazo por bairro
+- Cupons e relatórios de vendas
 
-Step-by-step instructions on how to install and set up the project locally. Include any dependencies or prerequisites that users need to have installed before running the code.
+**Para quem opera a plataforma**
+- Lojas, planos, situação da assinatura e receita mensal
+
+O pagamento acontece na entrega, na retirada ou na mesa. Ainda não há pagamento online.
+
+## Rodar no seu computador
+
+Precisa do Node 22 ou mais novo. Não precisa de conta em nenhum serviço: sem chaves, o app usa um Postgres embutido e guarda o conteúdo em arquivos locais.
 
 ```bash
-# Example installation steps
-$ git clone https://github.com/your_username/project.git
-$ cd project
-$ npm install   # Or any other relevant commands for setup like yarn, pnpm or bun
+npm install
+npm run dev
 ```
 
-## Usage
+Abra http://localhost:3000. Os dados de demonstração são criados na primeira execução. A senha de todos é `comanda-demo`.
 
-Instructions on how to use the project once it's set up. Include examples or code snippets to demonstrate its functionality.
+| Quem | E-mail | Onde |
+| --- | --- | --- |
+| Lojista, Brasa Burger | `demo@comanda.test` | `/painel` |
+| Lojista, Forno da Vila | `forno@comanda.test` | `/painel` |
+| Lojista, Tigela Clara | `tigela@comanda.test` | `/painel` |
+| Operação da plataforma | `operacao@comanda.test` | `/operacao` |
+
+Para recomeçar do zero, pare o servidor e apague a pasta `.data`.
+
+## Como funciona
+
+| Dado | Onde fica | Por quê |
+| --- | --- | --- |
+| Loja, tema, cardápio, banners | Hygraph | Muito lido e pouco alterado: ideal para cache |
+| Contas, pedidos, cupons, assinaturas | Postgres | Precisa de transação, unicidade e privacidade |
+
+- **Rapidez:** a página da loja é pré-renderizada e fica em cache por loja. Salvar no painel invalida só aquela loja. Apenas o que muda a cada visita, como aberto ou fechado, chega por streaming.
+- **Preço confiável:** o navegador envia só ids e quantidades. O servidor recalcula tudo com a mesma função que mostra o total na tela.
+- **Pedido único:** cada tentativa de envio leva uma chave, então clicar duas vezes ou perder a conexão não duplica o pedido.
+- **Isolamento:** toda escrita do painel parte da loja da pessoa logada. Um id de outra loja nunca é encontrado.
+
+Código: `src/domain` (regras puras), `src/server` (dados e ações), `src/app` (telas), `src/components/ui` (peças de interface).
+
+## Testes
 
 ```bash
-# Example usage
-$ yarn dev   # Or any other relevant commands for running the code (e.g: npm run dev)
+npm test                                # regras, conteúdo, pedidos e isolamento
+npm run build && npm run test:e2e       # compra, painel e operação no navegador
+npm run typecheck && npm run lint
 ```
 
-## Assumptions
+## Publicar
 
-List any assumptions made during the development of the project. This could include specific system requirements, expected input formats, or any other relevant details.
+1. Copie `.env.example` para `.env.local` e preencha. Em produção, `BETTER_AUTH_SECRET` e `NEXT_PUBLIC_APP_URL` são obrigatórios.
+2. **Postgres:** defina `DATABASE_URL` e rode `npm run db:migrate`. Sem isso, em hospedagem serverless os pedidos e contas somem quando o servidor reinicia.
+3. **Hygraph:** defina `HYGRAPH_ENDPOINT` e `HYGRAPH_TOKEN`, um token com leitura e escrita de conteúdo.
+4. **Google:** defina `AUTH_GOOGLE_ID` e `AUTH_GOOGLE_SECRET`. Sem eles, o botão não aparece.
+5. Crie sua conta no site e dê a ela o papel de operação: `npx tsx scripts/grant-admin.ts voce@email.com`.
 
-- Since the list of tecnologies/libs i can use is limited, I thought about using antd at first, but then I decided to go full with pure HTML/CSS, just to make my code easier to review.
-- There are some problems when I was coding this project, first one was using color variables from API, some specific classes cannot get the desired color by simply passing via style prop, so I decided to install Styled-Components to make sure those colors are used correctly.
-- I didn't know if the project should be fully functional, anyways... I think I got too far in some things here.
+Nome, planos e preços ficam em `src/config/brand.ts`.
 
-## Process and Choices
+## Limites desta versão
 
-Explanation of the development process, methodologies, technologies, or frameworks used. Discuss any important decisions made during development and the reasoning behind them.
+- Uma loja por conta e sem recuperação de senha por e-mail
+- Mensalidade ativada manualmente em `/operacao`
+- Sem domínio próprio por loja
+- O painel consulta novos pedidos a cada 6 segundos
 
-- I wish I could use antd or even MUI, that would make the project way more faster than I would have done.
-- In the process, I needed an css-in-js library due to some API specific colors, so I decided to install Styled-Components.
-- Usually people don't use devices with dimension less than 320px (Unless you're a Galaxy Fold user), so I double checked if the page is fully responsive for Galaxy Fold users as well.
-- Created an alias for every folder, it was becoming difficult to navigate between files.
-- The SF Pro font is not open source and I think messing with Apple might not be a good idea, so I used Switzer instead, which is 95% similar to the SF Pro.
-- I made my life so easier after creating a React Context for the basket/checkout item.
-- Created the "product-edit-modal" to finally handle the product from basket and added the possibility to open the menu item from checkout
-- Done.
+## Tecnologias
 
-## Contributing
-
-Guidelines for others who might want to contribute to the project. Include information on how to submit issues, suggestions, or pull requests.
-
-## License
-
-MIT License
-
-Copyright (c) 2023 Júlio César
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, Hygraph, Postgres com Drizzle, Better Auth, Zod, Vitest e Playwright.
