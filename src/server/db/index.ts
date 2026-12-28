@@ -37,6 +37,8 @@ async function connect(): Promise<Db> {
   }
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
+  const { seedDemo } = await import("./seed");
+  await seedDemo(db as unknown as Db);
   // Both drivers expose the same query API; the types differ only in the raw result.
   return db as unknown as Db;
 }
