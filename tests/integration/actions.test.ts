@@ -20,6 +20,7 @@ vi.mock("@/server/content", () => ({
   content: {
     getStore: async (slug: string) => state.stores.get(slug) ?? null,
     saveProduct: async (slug: string, id: string) => (state.writes.push(`${slug}:${id}`), { id }),
+    updateStore: async (slug: string) => void state.writes.push(`store:${slug}`),
     deleteProduct: async (slug: string, id: string) => void state.writes.push(`del:${slug}:${id}`),
   },
 }));
@@ -42,7 +43,7 @@ vi.mock("@/server/auth", async () => {
 const { getDb } = await import("@/server/db");
 const { coupon, order, tenant, user } = await import("@/server/db/schema");
 const { checkCoupon, placeOrder, setOrderStatus } = await import("@/server/actions/orders");
-const { deleteCoupon, deleteProduct, saveCoupon, saveProduct, setSubscription } = await import("@/server/actions/store");
+const { deleteCoupon, deleteProduct, saveCoupon, saveProduct, saveStore, setSubscription } = await import("@/server/actions/store");
 
 const always = Array.from({ length: 7 }, (_, weekday) => ({ weekday, open: "00:00", close: "00:00" }));
 function makeStore(slug: string): StoreContent {
@@ -210,5 +211,27 @@ describe("order status", () => {
     expect((await setOrderStatus(o.id, "concluido")).ok).toBe(false);
     for (const s of ["preparando", "pronto", "concluido"] as const) expect((await setOrderStatus(o.id, s)).ok).toBe(true);
     expect((await setOrderStatus(o.id, "cancelado")).ok).toBe(false);
+  });
+});
+
+describe("saveStore", () => {
+  const storeA = () => state.stores.get("loja-a") as StoreContent;
+  beforeEach(() => {
+    state.user = { id: "dono-a", role: "usuario" };
+  });
+
+  it("lets a store that lost the tables module keep saving, but not switch tables on", async () => {
+    const db = await getDb();
+    await db.update(tenant).set({ plan: "essencial" }).where(eq(tenant.id, ids.a));
+    expect((await saveStore({ hours: { ...storeA().store.hours, paused: true } })).ok).toBe(true);
+    storeA().store.fulfillment.dineIn = false;
+    expect((await saveStore({ fulfillment: { ...storeA().store.fulfillment, dineIn: true } })).ok).toBe(false);
+  });
+
+  it("only publishes a store that can take orders", async () => {
+    storeA().store.live = false;
+    expect((await saveStore({ live: true })).ok).toBe(true);
+    storeA().products = [];
+    expect((await saveStore({ live: true })).ok).toBe(false);
   });
 });

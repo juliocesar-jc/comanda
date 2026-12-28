@@ -104,8 +104,17 @@ export async function saveStore(patch: Partial<StoreInput>): Promise<ActionResul
   if (!ctx) return denied();
   const parsed = storeInput.safeParse({ ...ctx.current.store, ...patch });
   if (!parsed.success) return invalid(parsed.error);
-  if (parsed.data.fulfillment.dineIn && !plans[ctx.shop.plan].modules.includes("mesas"))
+  const { store: before, products } = ctx.current;
+  const next = parsed.data;
+  // Checked only when switched on, so a store that changes plan can still save everything else.
+  if (next.fulfillment.dineIn && !before.fulfillment.dineIn && !plans[ctx.shop.plan].modules.includes("mesas"))
     return fail("Pedido em mesa faz parte do plano Completo");
+  if (next.live && !before.live) {
+    if (!products.some((p) => p.available)) return fail("Cadastre pelo menos um produto antes de publicar");
+    if (next.hours.windows.length === 0) return fail("Defina os horários antes de publicar");
+    const { delivery, zones, pickup, dineIn } = next.fulfillment;
+    if (!(delivery && zones.length) && !pickup && !dineIn) return fail("Ative entrega com bairros, retirada ou mesa");
+  }
   return attempt("saveStore", async () => {
     await content.updateStore(ctx.shop.slug, parsed.data);
     if (parsed.data.name !== ctx.shop.name) {
