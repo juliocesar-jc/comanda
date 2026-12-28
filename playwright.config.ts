@@ -20,6 +20,7 @@ export default defineConfig({
     url: "http://localhost:3000/robots.txt",
     env: { COMANDA_DB: "memory" },
     timeout: 60_000,
-    reuseExistingServer: !process.env.CI,
+    // A leftover server would silently test an old build.
+    reuseExistingServer: false,
   },
 });
